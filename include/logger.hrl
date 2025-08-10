@@ -39,5 +39,5 @@
 
 -define(log(Level, Format, Args),
         begin
-          (logger:log(Level,#{},#{report_cb => fun(_) -> {(Format), (Args)} end}))
+          (gen_rpc_logger:log(Level,#{},#{report_cb => fun(_) -> {(Format), (Args)} end}))
         end).
