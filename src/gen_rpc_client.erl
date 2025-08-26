@@ -480,7 +480,6 @@ cast_worker(NodeOrTuple, Cast, Ret, SendTimeout) ->
                     Ret
             end;
         Pid ->
-            ?tp(debug, gen_rpc_client_process_found, #{pid => Pid, target => NodeOrTuple}),
             erlang:send(Pid, {Cast, SendTimeout}),
             Ret
     end.

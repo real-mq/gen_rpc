@@ -110,12 +110,10 @@ authenticate_server_cr(Driver, Socket) ->
     try
         %% Send challenge:
         {ClientChallenge, Packet} = stage1(),
-        ?tp(debug, gen_rpc_authentication_stage, #{stage => 1, socket => Socket, peer => Peer}),
         send(Driver, Socket, Packet, challenge),
         %% Receive response to our challenge and a new challenge:
         RecvPacket = recv(Driver, Socket, challenge_response),
         Result = stage3(ClientChallenge, RecvPacket),
-        ?tp(debug, gen_rpc_authentication_stage, #{stage => 3, socket => Socket, peer => Peer, result => Result}),
         case Result of
             {ok, Packet2} ->
                 %% Send the final response to the client:
@@ -140,14 +138,12 @@ authenticate_server_cr(Driver, Socket) ->
 authenticate_client_cr(Driver, Socket, Data) ->
     Peer = Driver:get_peer(Socket),
     Result2 = stage2(Data),
-    ?tp(debug, gen_rpc_authentication_stage, #{stage => 2, socket => Socket, peer => Peer, result => Result2}),
     try
         case Result2 of
             {ok, {ServerChallenge, Packet}} ->
                 send(Driver, Socket, Packet, challenge_response),
                 RecvPacket = recv(Driver, Socket, response),
                 Result = stage4(ServerChallenge, RecvPacket),
-                ?tp(debug, gen_rpc_authentication_stage, #{stage => 4, socket => Socket, peer => Peer, result => Result}),
                 Result;
             Error ->
                 Error

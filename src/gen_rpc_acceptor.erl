@@ -321,17 +321,12 @@ check_module_version_compat({M, Version}) ->
 check_module_version_compat(M) ->
     {true, M}.
 
-handle_cast(M, F, A, Ordered, #state{socket=Socket, driver=Driver, peer=Peer, control=Control, list=List}) ->
+handle_cast(M, F, A, Ordered, #state{socket=Socket, driver=Driver, peer=_Peer, control=Control, list=List}) ->
     {ModVsnAllowed, RealM} = check_module_version_compat(M),
     case check_if_module_allowed(RealM, Control, List) of
         true ->
             case ModVsnAllowed of
                 true ->
-                    ?tp(debug, gen_rpc_exec_cast,
-                        #{ mfa    => {M, F, A}
-                         , socket => gen_rpc_helper:socket_to_string(Socket)
-                         , peer   => gen_rpc_helper:peer_to_string(Peer)
-                         }),
                     exec_cast(RealM, F, A, Ordered);
                 false ->
                     ?log(debug, "event=incompatible_module_version driver=~s socket=\"~s\" module=~s",[Driver, gen_rpc_helper:socket_to_string(Socket), RealM])

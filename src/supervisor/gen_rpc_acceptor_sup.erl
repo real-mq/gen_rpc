@@ -28,9 +28,6 @@ start_link() ->
 
 -spec start_child(atom(), {inet:ip4_address(), inet:port_number()}) -> supervisor:startchild_ret().
 start_child(Driver, Peer) when is_tuple(Peer) ->
-    ?tp(debug, gen_rpc_starting_new_acceptor, #{ peer   => gen_rpc_helper:peer_to_string(Peer)
-                                               , driver => Driver
-                                               }),
     case supervisor:start_child(?MODULE, [Driver,Peer]) of
         {error, {already_started, CPid}} ->
             %% If we've already started the child, terminate it and start anew

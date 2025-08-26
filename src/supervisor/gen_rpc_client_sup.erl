@@ -35,7 +35,6 @@ start_link() ->
 
 -spec start_child(node_or_tuple()) -> supervisor:startchild_ret().
 start_child(NodeOrTuple) when ?is_node_or_tuple(NodeOrTuple) ->
-    ?tp(debug, gen_rpc_starting_new_client, #{target => NodeOrTuple}),
     case supervisor:start_child(?MODULE, [NodeOrTuple]) of
         {error, {already_started, CPid}} ->
             %% If we've already started the child, terminate it and start anew
@@ -50,7 +49,6 @@ start_child(NodeOrTuple) when ?is_node_or_tuple(NodeOrTuple) ->
 
 -spec stop_child(pid()) -> ok.
 stop_child(Pid) when is_pid(Pid) ->
-    ?tp(debug, gen_rpc_stopping_client, #{client_pid => Pid}),
     _ = supervisor:terminate_child(?MODULE, Pid),
     ok.
 

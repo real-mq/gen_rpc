@@ -58,10 +58,8 @@ handle_call({start_client, NodeOrTuple}, _Caller, undefined) ->
     PidName = {client, NodeOrTuple},
     Reply = case gen_rpc_registry:whereis_name(PidName) of
         undefined ->
-            ?tp(debug, gen_rpc_start_client, #{target => NodeOrTuple}),
             gen_rpc_client_sup:start_child(NodeOrTuple);
         Pid ->
-            ?tp(debug, gen_rpc_client_already_stated, #{target => NodeOrTuple}),
             {ok, Pid}
     end,
     {reply, Reply, undefined};
